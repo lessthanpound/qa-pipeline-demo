@@ -7,11 +7,13 @@
     "test:ui": "playwright test --project=ui",
     "test:api": "playwright test --project=api",
     "test:smoke": "playwright test --grep @smoke",
+    "test:unit": "vitest run",
     "report": "playwright show-report"
   },
   "devDependencies": {
     "@playwright/test": "1.48.2",
-    "@types/node": "22.9.0",
-    "typescript": "5.6.3"
+    "@types/node": "22.20.7",
+    "typescript": "5.6.3",
+    "vitest": "5.1.2"
   }
 }

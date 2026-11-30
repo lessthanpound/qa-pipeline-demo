@@ -7,6 +7,27 @@ on:
   workflow_dispatch: # adds a "Run workflow" button on the Actions tab
 
 jobs:
+  # Checks the page objects and API helpers on their own - no browser or network,
+  # so it finishes in seconds and runs alongside smoke.
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm run test:unit
+
   # Quick check that the sites are up and the critical paths work.
   # If this fails, there's no point running the full suite.
   smoke:
@@ -25,6 +46,9 @@ jobs:
       
       - name: Install dependencies
         run: npm ci
+
+      - name: Unit tests
+        run: npm run test:unit
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
