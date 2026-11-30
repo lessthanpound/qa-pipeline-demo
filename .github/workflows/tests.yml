@@ -53,6 +53,20 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
+      - name: Start test environment
+        run: docker compose up -d
+
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/users > /dev/null && echo "API ready" && exit 0
+            sleep 1
+          done
+          echo "API did not start"
+          docker compose logs
+          exit 1
+  
+
       - name: Run smoke tests
         run: npm run test:smoke
 
@@ -63,6 +77,10 @@ jobs:
           name: playwright-report-smoke
           path: playwright-report/
           retention-days: 14
+
+      - name: Stop test environment
+        if: always()
+        run: docker compose down -v    
 
   regression:
     name: ${{ matrix.project }} regression
