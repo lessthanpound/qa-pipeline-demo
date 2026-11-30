@@ -29,6 +29,7 @@ npm test                           # run everything
 npm run test:ui                    # UI tests only
 npm run test:api                   # API tests only
 npm run test:smoke                 # only tests tagged @smoke (critical paths)
+npm run test:unit                  # Vitest unit tests in unit/ (no browser or network)
 npx playwright test tests/ui/login.spec.ts   # a single file
 npx playwright test --headed       # watch the browser
 npx playwright test --ui           # interactive test runner

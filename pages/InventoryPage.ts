@@ -2,8 +2,11 @@ import { Locator, Page } from '@playwright/test';
 
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
 
-/** Turns "Sauce Labs Backpack" into "sauce-labs-backpack" to match data-test ids. */
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+/**
+ * Turns "Sauce Labs Backpack" into "sauce-labs-backpack" to match data-test ids.
+ * saucedemo keeps punctuation, e.g. "test.allthethings()-t-shirt-(red)".
+ */
+export const slug = (name: string) => name.toLowerCase().replace(/ /g, '-');
 
 export class InventoryPage {
   readonly title: Locator;
