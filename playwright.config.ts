@@ -34,5 +34,14 @@ export default defineConfig({
         extraHTTPHeaders: { Accept: 'application/json' },
       },
     },
+    {
+      // Runs against the PostgREST + Postgres containers from docker-compose.yml
+      name: 'docker',
+      testDir: './tests/docker',
+      use: {
+        baseURL: process.env.API_URL ?? 'http://localhost:3000',
+        extraHTTPHeaders: { Accept: 'application/json' },
+      },
+    },
   ],
 });

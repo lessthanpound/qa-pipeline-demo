@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432" # 5433 on the Mac, since a local Postgres 14 already uses 5432
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  api:
+    image: postgrest/postgrest
+    environment:
+      PGRST_DB_URI: postgres://authenticator:testpass@db:5432/postgres
+      PGRST_DB_SCHEMAS: api
+      PGRST_DB_ANON_ROLE: web_anon
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
