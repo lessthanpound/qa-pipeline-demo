@@ -28,6 +28,72 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+  # Pact, consumer side: runs UsersApi against Pact's mock server and writes the contract.
+  # No docker or network needed.
+  contract-consumer:
+    name: Contract (consumer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the contract
+        run: npm run test:contract:consumer
+
+      - name: Upload the contract
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacts
+          path: pacts/
+          retention-days: 14
+
+  # Pact, provider side: replays the freshly generated contract against the real API in docker.
+  contract-provider:
+    name: Contract (provider)
+    needs: contract-consumer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the contract
+        uses: actions/download-artifact@v4
+        with:
+          name: pacts
+          path: pacts/
+
+      - name: Start Postgres and PostgREST
+        run: docker compose up -d --wait
+
+      - name: Verify the API honours the contract
+        run: npm run test:contract:provider
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
+
   # Quick check that the sites are up and the critical paths work.
   # If this fails, there's no point running the full suite.
   smoke:

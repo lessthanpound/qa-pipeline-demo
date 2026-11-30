@@ -30,6 +30,8 @@ npm run test:ui                    # UI tests only
 npm run test:api                   # API tests only
 npm run test:smoke                 # only tests tagged @smoke (critical paths)
 npm run test:unit                  # Vitest unit tests in unit/ (no browser or network)
+npm run test:contract:consumer     # Pact: writes the contract to pacts/ (no docker needed)
+npm run test:contract:provider     # Pact: checks the API honours it (needs `docker compose up -d --wait`)
 npx playwright test tests/ui/login.spec.ts   # a single file
 npx playwright test --headed       # watch the browser
 npx playwright test --ui           # interactive test runner
