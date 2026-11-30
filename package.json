@@ -9,9 +9,12 @@
     "test:docker": "playwright test --project=docker",
     "test:smoke": "playwright test --grep @smoke",
     "test:unit": "vitest run",
+    "test:contract:consumer": "vitest run -c vitest.contract.config.mts consumer",
+    "test:contract:provider": "vitest run -c vitest.contract.config.mts provider",
     "report": "playwright show-report"
   },
   "devDependencies": {
+    "@pact-foundation/pact": "17.1.4",
     "@playwright/test": "1.48.2",
     "@types/node": "22.20.7",
     "@types/pg": "8.23.1",
